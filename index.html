@@ -211,7 +211,7 @@ const STATE_REGION = {
 const REGION_NAME = { R1:"New England", R2:"Central Atlantic", R3:"Lower Atlantic", R4:"Midwest", R5:"Gulf Coast", R6:"Rocky Mountain", R7:"West Coast" };
 const REGION_SERIES = { R1:"EMM_EPM0_PTE_R10_DPG", R2:"EMM_EPM0_PTE_R20_DPG", R3:"EMM_EPM0_PTE_R30_DPG", R4:"EMM_EPM0_PTE_R40_DPG", R5:"EMM_EPM0_PTE_R50_DPG", R6:"EMM_EPM0_PTE_R60_DPG", R7:"EMM_EPM0_PTE_R70_DPG" };
 const FALLBACK = { R1:3.45, R2:3.30, R3:3.10, R4:3.05, R5:2.95, R6:3.15, R7:4.20 };
-const EIA_KEY = "DEMO_KEY"; // replace with your free key from eia.gov/opendata
+const EIA_KEY = "McUh0p1FaYhHXsuqKZa7OrOkNX7E9Tzh3yMixgjV"; //hardcoded because open, public, acc to claude safe.
 
 async function fetchGasPrice() {
   const raw = document.getElementById('stateInput').value.trim().toLowerCase();
