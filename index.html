@@ -8,6 +8,437 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0e0e0e; --surface: #161616; --border: #2a2a2a;
+    --text: #e8e8e8; --muted: #666; --accent: #c8f040;
+    --red: #ff4d4d; --green: #c8f040;
+    --mono: 'DM Mono', monospace; --sans: 'DM Sans', sans-serif;
+  }
+  html, body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; min-height: 100vh; line-height: 1.5; }
+  .layout { max-width: 660px; margin: 0 auto; padding: 60px 24px 80px; }
+  header { margin-bottom: 48px; }
+  h1 { font-family: var(--mono); font-size: 28px; font-weight: 400; letter-spacing: -0.5px; }
+  h1 span { color: var(--accent); }
+  .subtitle { font-size: 13px; color: var(--muted); margin-top: 6px; font-family: var(--mono); }
+
+  .gas-bar { background: var(--surface); border: 1px solid var(--border); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; gap: 16px; flex-wrap: wrap; }
+  .gas-bar-label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .location-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .location-input { background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text); font-family: var(--mono); font-size: 13px; padding: 4px 0; width: 160px; outline: none; transition: border-color 0.2s; }
+  .location-input:focus { border-bottom-color: var(--accent); }
+  .location-input::placeholder { color: var(--muted); }
+  .gas-price { font-family: var(--mono); font-size: 24px; font-weight: 500; color: var(--accent); }
+  .gas-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: right; line-height: 1.7; }
+
+  .btn-ghost { background: none; border: 1px solid var(--border); color: var(--muted); font-family: var(--mono); font-size: 11px; padding: 4px 10px; cursor: pointer; transition: all 0.15s; letter-spacing: 0.05em; white-space: nowrap; }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+  .tab { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 10px 20px 10px 0; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .toll-search-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .toll-search { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: var(--mono); font-size: 13px; padding: 10px 12px; outline: none; transition: border-color 0.15s; }
+  .toll-search:focus { border-color: var(--accent); }
+  .toll-search::placeholder { color: var(--muted); }
+
+  .toll-results { border: 1px solid var(--border); max-height: 320px; overflow-y: auto; margin-bottom: 24px; }
+  .toll-item { padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
+  .toll-item:last-child { border-bottom: none; }
+  .toll-item:hover { background: var(--surface); }
+  .toll-item.selected { background: #1a1f0e; border-left: 2px solid var(--accent); }
+  .toll-name { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  .toll-detail { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .toll-prices { display: flex; gap: 20px; margin-top: 6px; }
+  .toll-price-tag .label { font-family: var(--mono); color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; display: block; }
+  .toll-price-tag .val { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  .toll-price-tag .val.accent { color: var(--accent); }
+  .no-results { padding: 20px 16px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  .selected-toll-bar { background: #1a1f0e; border: 1px solid var(--accent); padding: 12px 16px; margin-bottom: 24px; display: none; align-items: center; justify-content: space-between; gap: 12px; }
+  .selected-toll-bar.visible { display: flex; }
+  .stb-name { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+  .stb-price { font-family: var(--mono); font-size: 15px; color: var(--text); font-weight: 500; }
+
+  .section-label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 16px; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .field input { background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: var(--mono); font-size: 15px; padding: 10px 12px; outline: none; transition: border-color 0.15s; -moz-appearance: textfield; }
+  .field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .field input:focus { border-color: var(--accent); }
+  .field-full { grid-column: 1 / -1; }
+
+  .calc-btn { width: 100%; background: var(--accent); border: none; color: #0e0e0e; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 14px; cursor: pointer; transition: opacity 0.15s; margin-bottom: 40px; }
+  .calc-btn:hover { opacity: 0.85; }
+
+  .result { display: none; border: 1px solid var(--border); padding: 28px; animation: fadein 0.3s ease; }
+  .result.visible { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .verdict { font-family: var(--mono); font-size: 22px; font-weight: 500; margin-bottom: 20px; }
+  .verdict.worth-it { color: var(--green); }
+  .verdict.not-worth-it { color: var(--red); }
+  .breakdown { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); margin-bottom: 20px; }
+  .breakdown-cell { padding: 14px 16px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .breakdown-cell:nth-child(2n) { border-right: none; }
+  .breakdown-cell:nth-last-child(-n+2) { border-bottom: none; }
+  .bc-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
+  .bc-value { font-family: var(--mono); font-size: 18px; font-weight: 500; }
+  .reasoning { font-family: var(--mono); font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  .error-msg { font-family: var(--mono); font-size: 12px; color: var(--red); margin-top: -24px; margin-bottom: 24px; display: none; }
+  .loading { animation: pulse 1.2s ease-in-out infinite; display: inline-block; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  @media (max-width: 480px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .breakdown { grid-template-columns: 1fr; }
+    .breakdown-cell { border-right: none; }
+    .breakdown-cell:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
+    .breakdown-cell:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <header>
+    <h1>toll <span>or</span> not</h1>
+    <p class="subtitle">is the toll worth it given current gas prices?</p>
+  </header>
+
+  <div class="gas-bar">
+    <div>
+      <div class="gas-bar-label">Regular Unleaded — Regional Avg</div>
+      <div class="location-row">
+        <input type="text" class="location-input" id="stateInput" placeholder="e.g. Texas" />
+        <button class="btn-ghost" onclick="fetchGasPrice()">fetch</button>
+        <button class="btn-ghost" onclick="detectLocation()">auto-detect</button>
+      </div>
+    </div>
+    <div>
+      <div class="gas-price" id="gasPriceDisplay">—</div>
+      <div class="gas-meta" id="gasMeta">enter state above</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('lookup')">toll lookup</div>
+    <div class="tab" onclick="switchTab('manual')">manual entry</div>
+  </div>
+
+  <div class="tab-panel active" id="tab-lookup">
+    <div class="section-label">search toll roads</div>
+    <div class="toll-search-row">
+      <input type="text" class="toll-search" id="tollSearch" placeholder="search by road, state, or city..." oninput="filterTolls()" />
+    </div>
+    <div class="toll-results" id="tollResults"></div>
+  </div>
+
+  <div class="tab-panel" id="tab-manual">
+    <div class="section-label">enter toll cost manually</div>
+    <div class="field-grid" style="margin-bottom:0;">
+      <div class="field field-full">
+        <label>Toll Cost ($)</label>
+        <input type="number" id="tollManual" placeholder="3.50" min="0" step="0.25" />
+      </div>
+    </div>
+  </div>
+
+  <div class="selected-toll-bar" id="selectedTollBar">
+    <div>
+      <div class="stb-name" id="selectedTollName"></div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px;" id="selectedTollType"></div>
+    </div>
+    <div class="stb-price" id="selectedTollPrice"></div>
+    <button class="btn-ghost" onclick="clearToll()">clear</button>
+  </div>
+
+  <hr class="divider" style="margin: 28px 0 32px;">
+
+  <div class="section-label">trip details</div>
+  <div class="field-grid">
+    <div class="field">
+      <label>Trip Distance (miles)</label>
+      <input type="number" id="distance" placeholder="25" min="0.1" step="0.1" />
+    </div>
+    <div class="field">
+      <label>Car MPG</label>
+      <input type="number" id="mpg" placeholder="28" min="1" step="1" />
+    </div>
+    <div class="field">
+      <label>Gas Price ($/gal)</label>
+      <input type="number" id="gasPrice" placeholder="3.20" min="0.01" step="0.01" />
+    </div>
+    <div class="field">
+      <label>Time Saved (minutes)</label>
+      <input type="number" id="timeSaved" placeholder="10" min="0" step="1" />
+    </div>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+  <button class="calc-btn" onclick="calculate()">calculate</button>
+
+  <div class="result" id="result">
+    <div class="verdict" id="verdict"></div>
+    <div class="breakdown" id="breakdown"></div>
+    <div class="reasoning" id="reasoning"></div>
+  </div>
+
+  <hr class="divider">
+  <div style="font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;">
+    gas data via EIA (U.S. Energy Information Administration) — weekly regional averages.<br>
+    toll data hardcoded as of early 2026. rates change; verify before relying on them.<br>
+    time valued at $15/hr for the worth-it calculation.
+  </div>
+
+</div>
+<script>
+// ── EIA GAS PRICE ─────────────────────────────────────────────────
+const STATE_REGION = {
+  "connecticut":"R1","maine":"R1","massachusetts":"R1","new hampshire":"R1","rhode island":"R1","vermont":"R1",
+  "delaware":"R2","district of columbia":"R2","maryland":"R2","new jersey":"R2","new york":"R2","pennsylvania":"R2",
+  "florida":"R3","georgia":"R3","north carolina":"R3","south carolina":"R3","virginia":"R3","west virginia":"R3",
+  "illinois":"R4","indiana":"R4","iowa":"R4","kansas":"R4","michigan":"R4","minnesota":"R4","missouri":"R4",
+  "nebraska":"R4","north dakota":"R4","ohio":"R4","south dakota":"R4","wisconsin":"R4",
+  "alabama":"R5","arkansas":"R5","kentucky":"R5","louisiana":"R5","mississippi":"R5","tennessee":"R5","texas":"R5","oklahoma":"R5",
+  "colorado":"R6","idaho":"R6","montana":"R6","new mexico":"R6","utah":"R6","wyoming":"R6",
+  "arizona":"R7","california":"R7","nevada":"R7","oregon":"R7","washington":"R7","alaska":"R7","hawaii":"R7"
+};
+const REGION_NAME = { R1:"New England", R2:"Central Atlantic", R3:"Lower Atlantic", R4:"Midwest", R5:"Gulf Coast", R6:"Rocky Mountain", R7:"West Coast" };
+const REGION_SERIES = { R1:"EMM_EPM0_PTE_R10_DPG", R2:"EMM_EPM0_PTE_R20_DPG", R3:"EMM_EPM0_PTE_R30_DPG", R4:"EMM_EPM0_PTE_R40_DPG", R5:"EMM_EPM0_PTE_R50_DPG", R6:"EMM_EPM0_PTE_R60_DPG", R7:"EMM_EPM0_PTE_R70_DPG" };
+const FALLBACK = { R1:3.45, R2:3.30, R3:3.10, R4:3.05, R5:2.95, R6:3.15, R7:4.20 };
+const EIA_KEY = "DEMO_KEY"; // replace with your free key from eia.gov/opendata
+
+async function fetchGasPrice() {
+  const raw = document.getElementById('stateInput').value.trim().toLowerCase();
+  if (!raw) { setGasMeta('enter a state name'); return; }
+  const r = STATE_REGION[raw];
+  if (!r) { setGasMeta('state not recognized'); return; }
+  setGasMeta('<span class="loading">fetching...</span>');
+  try {
+    const res = await fetch(`https://api.eia.gov/series/?api_key=${EIA_KEY}&series_id=${REGION_SERIES[r]}`);
+    const data = await res.json();
+    if (data.series?.[0]?.data?.length) {
+      const [date, price] = data.series[0].data[0];
+      applyGas(parseFloat(price), REGION_NAME[r], fmtDate(date));
+    } else throw 0;
+  } catch {
+    applyGas(FALLBACK[r], REGION_NAME[r], 'est. — add EIA key for live data');
+  }
+}
+
+function applyGas(price, region, note) {
+  document.getElementById('gasPriceDisplay').textContent = `$${price.toFixed(2)}`;
+  document.getElementById('gasMeta').innerHTML = `${region}<br>${note}`;
+  document.getElementById('gasPrice').value = price.toFixed(2);
+}
+function setGasMeta(html) {
+  document.getElementById('gasMeta').innerHTML = html;
+  document.getElementById('gasPriceDisplay').textContent = '—';
+}
+function fmtDate(s) { s = s.replace(/-/g,''); return `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}`; }
+
+async function detectLocation() {
+  if (!navigator.geolocation) { setGasMeta('geolocation not supported'); return; }
+  setGasMeta('<span class="loading">locating...</span>');
+  navigator.geolocation.getCurrentPosition(async pos => {
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json`);
+      const d = await res.json();
+      if (d.address?.state) { document.getElementById('stateInput').value = d.address.state; fetchGasPrice(); }
+      else setGasMeta('could not determine state');
+    } catch { setGasMeta('location lookup failed'); }
+  }, () => setGasMeta('permission denied'));
+}
+
+// ── TOLL DATABASE (2026) ──────────────────────────────────────────
+const TOLLS = [
+  // New England
+  { name:"Massachusetts Turnpike (I-90)", state:"MA", segment:"Full length (Lee to Boston)", cash:9.35, ez:7.55 },
+  { name:"Connecticut I-95 / Merritt Pkwy", state:"CT", segment:"Per plaza (avg)", cash:null, ez:0.70 },
+  // Central Atlantic — NY/NJ Port Authority
+  { name:"George Washington Bridge", state:"NY/NJ", segment:"One-way car", cash:17.00, ez:13.75, note:"Peak E-ZPass. Off-peak: $11.75" },
+  { name:"Lincoln Tunnel", state:"NY/NJ", segment:"One-way car", cash:17.00, ez:13.75 },
+  { name:"Holland Tunnel", state:"NY/NJ", segment:"One-way car", cash:17.00, ez:13.75 },
+  { name:"Goethals Bridge", state:"NY/NJ", segment:"One-way car", cash:17.00, ez:13.75 },
+  { name:"Bayonne Bridge", state:"NY/NJ", segment:"One-way car", cash:17.00, ez:13.75 },
+  { name:"Outerbridge Crossing", state:"NY/NJ", segment:"One-way car", cash:17.00, ez:13.75 },
+  { name:"Verrazano-Narrows Bridge", state:"NY", segment:"One-way car", cash:22.00, ez:13.75 },
+  { name:"Hugh L. Carey Tunnel", state:"NY", segment:"One-way car", cash:9.50, ez:7.50 },
+  { name:"Queens Midtown Tunnel", state:"NY", segment:"One-way car", cash:9.50, ez:7.50 },
+  { name:"New York State Thruway (I-87/I-90)", state:"NY", segment:"Full length (NYC to Buffalo)", cash:48.00, ez:39.00 },
+  { name:"Gov. Mario M. Cuomo Bridge (Tappan Zee)", state:"NY", segment:"One-way car", cash:8.50, ez:5.25, note:"Jan 2026 rate increase" },
+  { name:"Whiteface Mountain Highway", state:"NY", segment:"~5 mi at $1.25/mi", cash:6.25, ez:null },
+  { name:"New Jersey Turnpike", state:"NJ", segment:"Full length (southern to northern terminus)", cash:21.35, ez:15.93, note:"3% increase Jan 1 2026" },
+  { name:"Garden State Parkway", state:"NJ", segment:"Per plaza (avg)", cash:1.35, ez:0.90, note:"3% increase Jan 1 2026" },
+  { name:"Delaware Memorial Bridge", state:"DE", segment:"One-way car", cash:5.00, ez:4.00 },
+  { name:"Delaware Turnpike (I-95)", state:"DE", segment:"One-way", cash:6.00, ez:4.00 },
+  { name:"Delaware River Bridges (NJ–PA)", state:"NJ/PA", segment:"One-way car", cash:6.00, ez:5.00, note:"No 2026 increase" },
+  // Pennsylvania
+  { name:"Pennsylvania Turnpike — per plaza", state:"PA", segment:"Per plaza (most common rate)", cash:3.88, ez:1.94, note:"4% increase Jan 4 2026" },
+  { name:"Pennsylvania Turnpike — full length", state:"PA", segment:"Full length (~360 mi)", cash:120.00, ez:68.00, note:"Most expensive toll road in US" },
+  // Lower Atlantic
+  { name:"Chesapeake Bay Bridge (MD)", state:"MD", segment:"One-way car", cash:6.00, ez:3.00 },
+  { name:"Baltimore Harbor Tunnel (I-895)", state:"MD", segment:"One-way car", cash:6.00, ez:5.00 },
+  { name:"Fort McHenry Tunnel (I-95)", state:"MD", segment:"One-way car", cash:6.00, ez:5.00 },
+  { name:"Virginia Downtown Tunnel (I-264)", state:"VA", segment:"One-way car", cash:2.50, ez:2.00, note:"Varies by time of day" },
+  { name:"Virginia Midtown Tunnel (US-58)", state:"VA", segment:"One-way car", cash:2.50, ez:2.00 },
+  { name:"Chesapeake Bay Bridge-Tunnel (VA)", state:"VA", segment:"One-way car", cash:18.00, ez:14.00 },
+  { name:"Dulles Toll Road (VA-267)", state:"VA", segment:"Main plaza (car)", cash:2.00, ez:1.50 },
+  { name:"Florida Turnpike", state:"FL", segment:"Full length (~320 mi, Miami to I-75)", cash:33.00, ez:25.00, note:"SunPass accepted" },
+  { name:"Miami-Dade Expressways (avg plaza)", state:"FL", segment:"Per plaza", cash:0.75, ez:0.50 },
+  { name:"I-4 Express Lanes (Orlando)", state:"FL", segment:"Per segment, dynamic pricing", cash:null, ez:1.50, note:"Avg per segment" },
+  { name:"NC-540 Triangle Expressway", state:"NC", segment:"Per plaza (avg)", cash:null, ez:0.90 },
+  // Midwest
+  { name:"Ohio Turnpike (I-80/90)", state:"OH", segment:"Full length (~241 mi)", cash:25.00, ez:18.00, note:"2.7% increase Jan 2026" },
+  { name:"Illinois Tollway — Tri-State (I-90/94)", state:"IL", segment:"Per plaza (avg, car)", cash:1.50, ez:0.75 },
+  { name:"Illinois Tollway — Reagan Memorial (I-88)", state:"IL", segment:"Full length", cash:6.40, ez:3.20 },
+  { name:"Indiana Toll Road (I-80/90)", state:"IN", segment:"Full length (~157 mi)", cash:16.00, ez:12.00 },
+  { name:"Kansas Turnpike (I-35)", state:"KS", segment:"Full length (~236 mi)", cash:14.00, ez:10.50 },
+  { name:"Kansas 69 Express Lanes", state:"KS", segment:"Per plaza (opened Jan 2026)", cash:null, ez:1.25 },
+  { name:"Minnesota I-35W MnPASS Express Lanes", state:"MN", segment:"Per trip, dynamic pricing", cash:null, ez:1.00, note:"Variable; avg" },
+  // Gulf Coast
+  { name:"Sam Houston Tollway (TX-8 Beltway)", state:"TX", segment:"Per main plaza", cash:2.00, ez:1.50, note:"TxTag / EZTag" },
+  { name:"Hardy Toll Road (TX)", state:"TX", segment:"Full length (downtown to I-45N)", cash:2.25, ez:1.75 },
+  { name:"North Texas Tollway (NTTA) — avg plaza", state:"TX", segment:"Per plaza (avg)", cash:1.50, ez:1.00 },
+  { name:"Texas SH-130 (Austin area)", state:"TX", segment:"Full length (~41 mi)", cash:9.00, ez:7.00 },
+  { name:"Fort Bend County Toll Roads", state:"TX", segment:"Per plaza", cash:1.25, ez:0.90, note:"2% increase Jan 2026" },
+  { name:"Montgomery County SH-249 Tollway", state:"TX", segment:"Per plaza", cash:1.50, ez:1.10, note:"Rate increase Jan 2026" },
+  { name:"Harris County (HCTRA) — avg plaza", state:"TX", segment:"Per plaza", cash:1.75, ez:1.25 },
+  { name:"Oklahoma Turnpike — Turner (I-44)", state:"OK", segment:"Full length (~86 mi)", cash:6.00, ez:4.50 },
+  { name:"Oklahoma Turnpike — Will Rogers (I-44)", state:"OK", segment:"Full length (~88 mi)", cash:6.00, ez:4.50 },
+  { name:"Lake Pontchartrain Causeway (LA)", state:"LA", segment:"One-way car", cash:6.00, ez:3.00 },
+  // Rocky Mountain
+  { name:"Colorado E-470 (Denver metro)", state:"CO", segment:"Full loop (~47 mi)", cash:16.00, ez:11.00, note:"3% proposed increase 2026" },
+  { name:"Colorado Northwest Parkway", state:"CO", segment:"Full length (~10 mi)", cash:4.50, ez:3.25 },
+  { name:"Utah I-15 Express Lanes", state:"UT", segment:"Per segment, dynamic", cash:null, ez:1.50 },
+  // West Coast
+  { name:"Golden Gate Bridge (CA)", state:"CA", segment:"One-way car (southbound only)", cash:9.65, ez:8.40, note:"FasTrak" },
+  { name:"Bay Bridge — Oakland to SF (I-80)", state:"CA", segment:"One-way car (westbound only)", cash:7.00, ez:6.00 },
+  { name:"SR-91 Express Lanes (Riverside County, CA)", state:"CA", segment:"Full express segment, dynamic", cash:null, ez:4.00, note:"Peak avg" },
+  { name:"I-15 Express Lanes (San Diego, CA)", state:"CA", segment:"Per trip, dynamic", cash:null, ez:2.50 },
+  { name:"Tacoma Narrows Bridge (WA)", state:"WA", segment:"One-way car (westbound)", cash:6.75, ez:5.50 },
+  { name:"Whittier Tunnel (AK)", state:"AK", segment:"One-way car", cash:13.00, ez:null },
+];
+
+let selectedToll = null;
+let activeTab = 'lookup';
+
+function renderTolls(list) {
+  const el = document.getElementById('tollResults');
+  if (!list.length) { el.innerHTML = `<div class="no-results">no results.</div>`; return; }
+  el.innerHTML = list.map(t => {
+    const idx = TOLLS.indexOf(t);
+    const cashStr = t.cash != null ? `$${t.cash.toFixed(2)}` : '—';
+    const ezStr = t.ez != null ? `$${t.ez.toFixed(2)}` : '—';
+    return `<div class="toll-item" onclick="selectToll(${idx})" id="ti-${idx}">
+      <div class="toll-name">${t.name}</div>
+      <div class="toll-detail">${t.state} &nbsp;·&nbsp; ${t.segment}${t.note ? ' &nbsp;·&nbsp; ' + t.note : ''}</div>
+      <div class="toll-prices">
+        <div class="toll-price-tag"><span class="label">Cash / Plate</span><span class="val">${cashStr}</span></div>
+        <div class="toll-price-tag"><span class="label">E-ZPass / Tag</span><span class="val accent">${ezStr}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterTolls() {
+  const q = document.getElementById('tollSearch').value.trim().toLowerCase();
+  renderTolls(q ? TOLLS.filter(t =>
+    t.name.toLowerCase().includes(q) || t.state.toLowerCase().includes(q) || t.segment.toLowerCase().includes(q)
+  ) : TOLLS);
+}
+
+function selectToll(idx) {
+  selectedToll = TOLLS[idx];
+  document.querySelectorAll('.toll-item').forEach(e => e.classList.remove('selected'));
+  document.getElementById(`ti-${idx}`)?.classList.add('selected');
+  const price = selectedToll.ez ?? selectedToll.cash;
+  const type = selectedToll.ez != null ? 'E-ZPass / tag rate used' : 'cash / plate rate used';
+  document.getElementById('selectedTollName').textContent = selectedToll.name;
+  document.getElementById('selectedTollType').textContent = type;
+  document.getElementById('selectedTollPrice').textContent = price != null ? `$${price.toFixed(2)}` : 'variable';
+  document.getElementById('selectedTollBar').classList.add('visible');
+}
+
+function clearToll() {
+  selectedToll = null;
+  document.getElementById('selectedTollBar').classList.remove('visible');
+  document.querySelectorAll('.toll-item').forEach(e => e.classList.remove('selected'));
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('active', (tab === 'lookup' && i === 0) || (tab === 'manual' && i === 1)));
+  document.getElementById('tab-lookup').classList.toggle('active', tab === 'lookup');
+  document.getElementById('tab-manual').classList.toggle('active', tab === 'manual');
+  if (tab === 'lookup') clearToll();
+}
+
+renderTolls(TOLLS);
+
+// ── CALCULATOR ────────────────────────────────────────────────────
+function calculate() {
+  const distance = parseFloat(document.getElementById('distance').value);
+  const mpg = parseFloat(document.getElementById('mpg').value);
+  const gasPrice = parseFloat(document.getElementById('gasPrice').value);
+  const timeSaved = parseFloat(document.getElementById('timeSaved').value) || 0;
+  const errEl = document.getElementById('errorMsg');
+
+  let tollCost = null;
+  if (activeTab === 'lookup') {
+    if (!selectedToll) { errEl.textContent = 'select a toll road above, or switch to manual entry.'; errEl.style.display = 'block'; return; }
+    tollCost = selectedToll.ez ?? selectedToll.cash;
+  } else {
+    tollCost = parseFloat(document.getElementById('tollManual').value);
+  }
+
+  if (isNaN(distance) || isNaN(mpg) || isNaN(gasPrice) || tollCost == null || isNaN(tollCost)) {
+    errEl.textContent = 'please fill in all fields.'; errEl.style.display = 'block'; return;
+  }
+  errEl.style.display = 'none';
+
+  const gasCost = (distance / mpg) * gasPrice;
+  const total = gasCost + tollCost;
+  const timeVal = (timeSaved / 60) * 15;
+  const net = timeVal - tollCost;
+  const worthIt = net >= 0;
+
+  document.getElementById('verdict').className = `verdict ${worthIt ? 'worth-it' : 'not-worth-it'}`;
+  document.getElementById('verdict').textContent = worthIt ? 'take the toll.' : 'skip the toll.';
+
+  document.getElementById('breakdown').innerHTML = `
+    <div class="breakdown-cell"><div class="bc-label">Gas Cost</div><div class="bc-value">$${gasCost.toFixed(2)}</div></div>
+    <div class="breakdown-cell"><div class="bc-label">Toll Cost</div><div class="bc-value">$${tollCost.toFixed(2)}</div></div>
+    <div class="breakdown-cell"><div class="bc-label">Total w/ Toll</div><div class="bc-value">$${total.toFixed(2)}</div></div>
+    <div class="breakdown-cell"><div class="bc-label">Time Value</div><div class="bc-value" style="color:${timeVal > 0 ? 'var(--accent)' : 'var(--muted)'}">$${timeVal.toFixed(2)}</div></div>
+  `;
+
+  document.getElementById('reasoning').textContent = worthIt
+    ? `Toll costs $${tollCost.toFixed(2)} but saves ${timeSaved} min — worth ~$${timeVal.toFixed(2)} at $15/hr. Net benefit: $${net.toFixed(2)}.`
+    : timeSaved === 0
+      ? `The toll adds $${tollCost.toFixed(2)} with no time saved. Skip it.`
+      : `Toll costs $${tollCost.toFixed(2)}, but ${timeSaved} min saved is only worth ~$${timeVal.toFixed(2)} at $15/hr. You're overpaying by $${Math.abs(net).toFixed(2)}.`;
+
+  document.getElementById('result').classList.add('visible');
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>toll or not</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
     --bg: #0e0e0e;
